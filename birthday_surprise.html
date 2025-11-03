@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>✨ Sürpriz ✨</title>
+    <!-- Production meta tags -->
+    <meta
+      name="description"
+      content="Sevda için özel doğum günü sürprizi — interaktif tebrik sayfası."
+    />
+    <meta name="author" content="Kardeşiniz" />
+    <meta name="theme-color" content="#667eea" />
+    <meta property="og:title" content="Doğum Günün Kutlu Olsun, Sevda!" />
+    <meta
+      property="og:description"
+      content="Bu interaktif sürpriz sayfası Sevda için hazırlandı."
+    />
+    <meta property="og:image" content="happy.jpg" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Doğum Günün Kutlu Olsun, Sevda!" />
+    <meta
+      name="twitter:description"
+      content="Bu interaktif sürpriz sayfası Sevda için hazırlandı."
+    />
+    <meta name="twitter:image" content="happy.jpg" />
+    <!-- Use happy.jpg as a simple favicon if no icon provided -->
+    <link rel="icon" href="happy.jpg" type="image/jpeg" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #0a0a0a;
+        color: white;
+        overflow-x: hidden;
+        cursor: none;
+      }
+
+      .custom-cursor {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 10000;
+        transition: transform 0.2s ease, background 0.2s ease;
+        mix-blend-mode: difference;
+      }
+
+      .custom-cursor.clicked {
+        transform: scale(1.5);
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .particle-container {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .particle {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: white;
+        border-radius: 50%;
+        opacity: 0;
+        animation: twinkle 3s infinite;
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      .intro-screen {
+        position: fixed;
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        background: linear-gradient(
+          135deg,
+          #667eea 0%,
+          #764ba2 50%,
+          #f093fb 100%
+        );
+        background-size: 400% 400%;
+        animation: gradientMove 8s ease infinite;
+      }
+
+      @keyframes gradientMove {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      .intro-screen h1 {
+        font-size: 5em;
+        font-weight: 900;
+        text-align: center;
+        margin-bottom: 30px;
+        opacity: 0;
+        animation: fadeInScale 1s ease forwards;
+        text-shadow: 0 0 40px rgba(255, 255, 255, 0.5);
+      }
+
+      .intro-screen p {
+        font-size: 1.8em;
+        opacity: 0;
+        animation: fadeInScale 1s ease 0.5s forwards;
+        margin-bottom: 40px;
+      }
+
+      .start-button {
+        padding: 20px 50px;
+        font-size: 1.5em;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid white;
+        color: white;
+        border-radius: 50px;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+        opacity: 0;
+        animation: fadeInScale 1s ease 1s forwards;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .start-button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+      }
+
+      .start-button::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+
+      .start-button:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      @keyframes fadeInScale {
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+        from {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+      }
+
+      .main-content {
+        display: none;
+        min-height: 100vh;
+        position: relative;
+        z-index: 2;
+      }
+
+      .hero-section {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .floating-text {
+        font-size: 8em;
+        font-weight: 900;
+        background: linear-gradient(
+          45deg,
+          #ff6b6b,
+          #4ecdc4,
+          #45b7d1,
+          #f7b731,
+          #5f27cd,
+          #ff9ff3
+        );
+        background-size: 300% 300%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: gradientFlow 4s ease infinite, float 3s ease-in-out infinite;
+        text-align: center;
+        line-height: 1.2;
+        text-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      @keyframes gradientFlow {
+        0%,
+        100% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-20px) rotate(2deg);
+        }
+      }
+
+      .scroll-indicator {
+        position: absolute;
+        bottom: 50px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 1.2em;
+        animation: bounce 2s infinite;
+        opacity: 0.7;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateX(-50%) translateY(0);
+        }
+        50% {
+          transform: translateX(-50%) translateY(-20px);
+        }
+      }
+
+      .cards-container {
+        padding: 100px 50px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 40px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border-radius: 30px;
+        padding: 50px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .glass-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.1),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      .glass-card:hover::before {
+        left: 100%;
+      }
+
+      .glass-card:hover {
+        transform: translateY(-20px) scale(1.05);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+
+      .card-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+        display: inline-block;
+        animation: iconPulse 2s infinite;
+      }
+
+      @keyframes iconPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .card-title {
+        font-size: 2em;
+        font-weight: 700;
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, #fff, #ccc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .card-text {
+        font-size: 1.1em;
+        line-height: 1.8;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .interactive-section {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 100px 50px;
+        position: relative;
+      }
+
+      .mega-button {
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        border: none;
+        color: white;
+        font-size: 2em;
+        font-weight: 900;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.3s ease;
+        box-shadow: 0 20px 60px rgba(245, 87, 108, 0.6);
+        overflow: hidden;
+      }
+
+      .mega-button::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+
+      .mega-button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 30px 80px rgba(245, 87, 108, 0.8);
+      }
+
+      .mega-button:hover::before {
+        width: 400px;
+        height: 400px;
+      }
+
+      .mega-button:active {
+        transform: scale(0.95);
+      }
+
+      .message-reveal {
+        display: none;
+        text-align: center;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 60px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        animation: revealAnimation 1s ease forwards;
+      }
+
+      @keyframes revealAnimation {
+        from {
+          opacity: 0;
+          transform: scale(0.5) rotate(-5deg);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) rotate(0deg);
+        }
+      }
+
+      .message-reveal h2 {
+        font-size: 3em;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .message-reveal p {
+        font-size: 1.4em;
+        line-height: 2;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .timeline-section {
+        padding: 100px 50px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .timeline-title {
+        font-size: 4em;
+        text-align: center;
+        margin-bottom: 80px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .timeline-item {
+        display: flex;
+        gap: 50px;
+        margin: 80px 0;
+        opacity: 0;
+        transform: translateX(-50px);
+        transition: all 0.8s ease;
+      }
+
+      .timeline-item.visible {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .timeline-item:nth-child(even) {
+        flex-direction: row-reverse;
+        transform: translateX(50px);
+      }
+
+      .timeline-content {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        padding: 40px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .timeline-content h3 {
+        font-size: 2em;
+        margin-bottom: 15px;
+        color: #f093fb;
+      }
+
+      .timeline-content p {
+        font-size: 1.2em;
+        line-height: 1.8;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .timeline-icon {
+        font-size: 5em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 100px;
+      }
+
+      .final-section {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 100px 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      .final-message {
+        font-size: 3em;
+        font-weight: 900;
+        margin-bottom: 30px;
+        animation: finalPulse 2s ease infinite;
+      }
+
+      @keyframes finalPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        50% {
+          transform: scale(1.05);
+          text-shadow: 0 0 40px rgba(255, 255, 255, 0.8);
+        }
+      }
+
+      .heart-container {
+        font-size: 8em;
+        animation: heartbeat 1.5s ease infinite;
+        margin: 40px 0;
+      }
+
+      @keyframes heartbeat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        10%,
+        30% {
+          transform: scale(1.1);
+        }
+        20%,
+        40% {
+          transform: scale(1);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .floating-text {
+          font-size: 4em;
+        }
+        .cards-container {
+          grid-template-columns: 1fr;
+          padding: 50px 20px;
+        }
+        .timeline-item {
+          flex-direction: column !important;
+        }
+        .final-message {
+          font-size: 2em;
+        }
+        .intro-screen h1 {
+          font-size: 3em;
+        }
+      }
+
+      .explode {
+        animation: explode 1s ease-out forwards;
+      }
+
+      @keyframes explode {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(3);
+          opacity: 0;
+        }
+      }
+
+      /* Surprise modal styles */
+      .surprise-modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 10001;
+        padding: 20px;
+      }
+
+      .surprise-modal.show {
+        display: flex;
+        animation: fadeInScale 0.5s ease forwards;
+      }
+
+      .surprise-modal-content {
+        max-width: 1100px;
+        max-height: 100vh;
+        width: 100%;
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+      }
+
+      /* Make the image fully visible (no cropping) and fit the viewport */
+      .surprise-modal-content img {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: calc(
+          100vh - 100px
+        ); /* leave space for close button / caption */
+        display: block;
+        object-fit: contain;
+        margin: 0 auto;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: rgba(255, 255, 255, 0.08);
+        border: none;
+        color: white;
+        font-size: 1.1em;
+        padding: 8px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        z-index: 10002;
+      }
+
+      .modal-download {
+        position: absolute;
+        top: 12px;
+        right: 72px;
+        background: rgba(255, 255, 255, 0.08);
+        border: none;
+        color: white;
+        font-size: 1.1em;
+        padding: 8px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        z-index: 10002;
+      }
+
+      .modal-caption {
+        text-align: center;
+        color: #fff;
+        font-size: 1.1em;
+        padding: 8px 12px;
+        width: 100%;
+        box-sizing: border-box;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.15),
+          rgba(0, 0, 0, 0.4)
+        );
+      }
+    </style>
+  </head>
+  <body>
+    <div class="custom-cursor"></div>
+    <div class="particle-container" id="particles"></div>
+
+    <div class="intro-screen" id="introScreen">
+      <h1>🎉 Hazır mısın? 🎉</h1>
+      <p>Seni özel bir yolculuk bekliyor...</p>
+      <button class="start-button" id="startBtn">
+        <span style="position: relative; z-index: 1">BAŞLAT</span>
+      </button>
+    </div>
+
+    <div class="main-content" id="mainContent">
+      <section class="hero-section">
+        <div class="floating-text">
+          DOĞUM GÜNÜN<br />
+          KUTLU OLSUN<br />
+          SEVDA! 🎂
+        </div>
+        <div class="scroll-indicator">↓ Kaydır ve keşfet ↓</div>
+      </section>
+
+      <section class="cards-container">
+        <div class="glass-card">
+          <div class="card-icon">💎</div>
+          <h3 class="card-title">Paha Biçilmez</h3>
+          <p class="card-text">
+            Sen benim için sadece bir abla değilsin. Hayatımın en değerli
+            insanısın. Her anımda yanımda olduğun için minnettarım.
+          </p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-icon">🌟</div>
+          <h3 class="card-title">İlham Kaynağım</h3>
+          <p class="card-text">
+            Başarıların, gücün ve pozitif enerjin bana her zaman ilham veriyor.
+            Sen olmadan kim olurdum bilemiyorum.
+          </p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-icon">🎨</div>
+          <h3 class="card-title">Özel Hediye</h3>
+          <p class="card-text">
+            Bu web sitesini senin için özel olarak tasarladım ve kodladım. Çünkü
+            seni ne kadar önemsediğimi göstermek istedim.
+          </p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-icon">🚀</div>
+          <h3 class="card-title">Yeni Yıl Dileği</h3>
+          <p class="card-text">
+            Bu yeni yaşında tüm hayallerin gerçek olsun, her projen başarıya
+            ulaşsın, mutluluğun kat be kat artsın!
+          </p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-icon">💝</div>
+          <h3 class="card-title">Sonsuz Sevgi</h3>
+          <p class="card-text">
+            Seni çok ama çok seviyorum ablacığım. Bu sevgi hiçbir zaman
+            eksilmeyecek, aksine her geçen gün artacak.
+          </p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-icon">🎭</div>
+          <h3 class="card-title">Anılar</h3>
+          <p class="card-text">
+            Birlikte yaşadığımız her an, her gülüşümüz, her konuşmamız hafızamda
+            altın değerinde. Daha nicelerine!
+          </p>
+        </div>
+      </section>
+
+      <section class="timeline-section">
+        <h2 class="timeline-title">Birlikte Geçen Zamanlar ✨</h2>
+
+        <div class="timeline-item">
+          <div class="timeline-icon">🎈</div>
+          <div class="timeline-content">
+            <h3>Çocukluk</h3>
+            <p>
+              Birlikte oynadığımız oyunlar, kavgalarımız ve sonra
+              barışmalarımız... O günleri hiç unutmuyorum. Sen benim ilk
+              arkadaşımdın.
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-icon">📚</div>
+          <div class="timeline-content">
+            <h3>Öğretmenliğin</h3>
+            <p>
+              Hayat hakkında bana öğrettiğin her şey, verdiğin her tavsiye bugün
+              kim olduğumu şekillendirdi. En iyi öğretmenim sensin.
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-icon">🎯</div>
+          <div class="timeline-content">
+            <h3>Destek</h3>
+            <p>
+              Zorlandığım her anda yanımda oldun, bana inandın, güç verdin.
+              Seninle her şeyin üstesinden gelebileceğimi biliyorum.
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-icon">🌈</div>
+          <div class="timeline-content">
+            <h3>Gelecek</h3>
+            <p>
+              Ve daha nice yıllar boyunca seninle güzel anılar biriktirmeyi,
+              yanında olmayı, birlikte gülmeyi diliyorum...
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="interactive-section">
+        <h2
+          id="finalSurpriseTitle"
+          style="
+            font-size: 3em;
+            margin-bottom: 50px;
+            text-align: center;
+            cursor: pointer;
+          "
+        >
+          Son bir sürpriz daha! 🎁
+        </h2>
+        <button class="mega-button" id="megaBtn">
+          <span style="position: relative; z-index: 1">TIKLA!</span>
+        </button>
+
+        <div class="message-reveal" id="finalReveal">
+          <h2>💌 Kalbimden Gelen Mesaj 💌</h2>
+          <p>
+            Bu web sitesini yaparken her satır kodu yazarken seni düşündüm. Her
+            renk seçiminde, her animasyonda senin mutlu olmanı hayal ettim.
+            <br /><br />
+            Sen benim için çok özelsin Sevda. Kodlarla bile ifade edemem seni ne
+            kadar çok sevdiğimi. Bu dijital hediye, kalbimin bir parçası...
+            <br /><br />
+            <strong style="font-size: 1.3em; color: #f093fb">
+              DOĞUM GÜNÜN KUTLU OLSUN! 🎉<br />
+              SENİ ÇOK AMA ÇOK SEVİYORUM! ❤️
+            </strong>
+          </p>
+        </div>
+
+        <!-- Surprise modal that shows the final image -->
+        <div id="surpriseModal" class="surprise-modal" aria-hidden="true">
+          <div class="surprise-modal-content">
+            <button id="closeModal" class="modal-close" aria-label="Kapat">
+              ✕
+            </button>
+            <button id="downloadImg" class="modal-download" aria-label="İndir">
+              ⬇
+            </button>
+            <img
+              id="surpriseImage"
+              src="happy.jpg"
+              alt="Sürpriz Görsel"
+              loading="eager"
+            />
+            <div class="modal-caption">Sevda ❤️</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="final-section">
+        <div class="final-message">En iyi abla sensin! 👑</div>
+        <div class="heart-container">❤️</div>
+        <p style="font-size: 1.5em; max-width: 600px; line-height: 2">
+          Bu özel gününde ve her gününde mutlu ol, gül, keyif al! Seni dünyalar
+          kadar seviyorum!
+        </p>
+        <p style="font-size: 1.2em; margin-top: 40px; opacity: 0.7">
+          - Kardeşinden, sevgiyle 💝
+        </p>
+      </section>
+    </div>
+
+    <script>
+      const cursor = document.querySelector(".custom-cursor");
+      const introScreen = document.getElementById("introScreen");
+      const mainContent = document.getElementById("mainContent");
+      const startBtn = document.getElementById("startBtn");
+      const megaBtn = document.getElementById("megaBtn");
+      const finalReveal = document.getElementById("finalReveal");
+
+      // Custom cursor
+      document.addEventListener("mousemove", (e) => {
+        cursor.style.left = e.clientX + "px";
+        cursor.style.top = e.clientY + "px";
+      });
+
+      document.addEventListener("mousedown", () => {
+        cursor.classList.add("clicked");
+      });
+
+      document.addEventListener("mouseup", () => {
+        cursor.classList.remove("clicked");
+      });
+
+      // Create particles
+      function createParticles() {
+        const container = document.getElementById("particles");
+        for (let i = 0; i < 50; i++) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+          particle.style.left = Math.random() * 100 + "%";
+          particle.style.top = Math.random() * 100 + "%";
+          particle.style.animationDelay = Math.random() * 3 + "s";
+          particle.style.animationDuration = Math.random() * 2 + 2 + "s";
+          container.appendChild(particle);
+        }
+      }
+
+      createParticles();
+
+      // Start button
+      startBtn.addEventListener("click", () => {
+        introScreen.style.animation = "explode 1s ease-out forwards";
+        setTimeout(() => {
+          introScreen.style.display = "none";
+          mainContent.style.display = "block";
+          createFireworks();
+        }, 1000);
+      });
+
+      // Mega button
+      let clicked = false;
+      megaBtn.addEventListener("click", () => {
+        if (!clicked) {
+          clicked = true;
+          createMassiveFireworks();
+          // Show the final surprise image modal after a short delay
+          setTimeout(() => {
+            const surpriseModal = document.getElementById("surpriseModal");
+            surpriseModal.classList.add("show");
+            surpriseModal.setAttribute("aria-hidden", "false");
+            megaBtn.style.display = "none";
+          }, 500);
+        }
+      });
+
+      // Scroll animations
+      const observerOptions = {
+        threshold: 0.2,
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll(".timeline-item").forEach((item) => {
+        observer.observe(item);
+      });
+
+      // Fireworks
+      function createFireworks() {
+        for (let i = 0; i < 30; i++) {
+          setTimeout(() => {
+            createFirework();
+          }, i * 100);
+        }
+      }
+
+      function createMassiveFireworks() {
+        for (let i = 0; i < 100; i++) {
+          setTimeout(() => {
+            createFirework();
+          }, i * 30);
+        }
+      }
+
+      function createFirework() {
+        const colors = [
+          "#ff6b6b",
+          "#4ecdc4",
+          "#45b7d1",
+          "#f7b731",
+          "#5f27cd",
+          "#ff9ff3",
+          "#fff",
+        ];
+        const x = Math.random() * window.innerWidth;
+        const y = Math.random() * window.innerHeight;
+
+        for (let i = 0; i < 20; i++) {
+          const particle = document.createElement("div");
+          particle.style.position = "fixed";
+          particle.style.left = x + "px";
+          particle.style.top = y + "px";
+          particle.style.width = "8px";
+          particle.style.height = "8px";
+          particle.style.borderRadius = "50%";
+          particle.style.background =
+            colors[Math.floor(Math.random() * colors.length)];
+          particle.style.pointerEvents = "none";
+          particle.style.zIndex = "9999";
+
+          const angle = (Math.PI * 2 * i) / 20;
+          const velocity = 2 + Math.random() * 2;
+          const vx = Math.cos(angle) * velocity;
+          const vy = Math.sin(angle) * velocity;
+
+          document.body.appendChild(particle);
+
+          let posX = x;
+          let posY = y;
+          let opacity = 1;
+
+          const animate = () => {
+            posX += vx;
+            posY += vy;
+            opacity -= 0.02;
+
+            particle.style.left = posX + "px";
+            particle.style.top = posY + "px";
+            particle.style.opacity = opacity;
+
+            if (opacity > 0) {
+              requestAnimationFrame(animate);
+            } else {
+              particle.remove();
+            }
+          };
+
+          animate();
+        }
+      }
+
+      // Parallax effect
+      document.addEventListener("mousemove", (e) => {
+        const cards = document.querySelectorAll(".glass-card");
+        const mouseX = e.clientX / window.innerWidth;
+        const mouseY = e.clientY / window.innerHeight;
+
+        cards.forEach((card, index) => {
+          const depth = ((index % 3) + 1) * 10;
+          const moveX = (mouseX - 0.5) * depth;
+          const moveY = (mouseY - 0.5) * depth;
+          card.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+      });
+
+      // Surprise modal handlers
+      const surpriseModal = document.getElementById("surpriseModal");
+      const closeModal = document.getElementById("closeModal");
+      const finalSurpriseTitle = document.getElementById("finalSurpriseTitle");
+
+      // Close when pressing the close button
+      closeModal.addEventListener("click", () => {
+        surpriseModal.classList.remove("show");
+        surpriseModal.setAttribute("aria-hidden", "true");
+      });
+
+      // Close by clicking the overlay
+      surpriseModal.addEventListener("click", (e) => {
+        if (e.target === surpriseModal) {
+          closeModal.click();
+        }
+      });
+
+      // Make the title clickable — trigger the same surprise
+      finalSurpriseTitle.addEventListener("click", () => {
+        // Simulate clicking the mega button so fireworks run too
+        if (!clicked) {
+          megaBtn.click();
+        } else {
+          // If already clicked and modal hidden, show it
+          if (!surpriseModal.classList.contains("show")) {
+            surpriseModal.classList.add("show");
+            surpriseModal.setAttribute("aria-hidden", "false");
+          }
+        }
+      });
+
+      // Download button handler
+      const downloadBtn = document.getElementById("downloadImg");
+      const surpriseImage = document.getElementById("surpriseImage");
+      if (downloadBtn && surpriseImage) {
+        downloadBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          // create temporary link to trigger download
+          const link = document.createElement("a");
+          link.href = surpriseImage.src;
+          // suggest filename
+          link.download = "sevda_surprise.jpg";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        });
+      }
+    </script>
+  </body>
+</html>
