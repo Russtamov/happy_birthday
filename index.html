@@ -621,6 +621,28 @@
         }
       }
 
+      /* GPU-accelerated fireworks particles using CSS animations
+         Replaces JS-driven requestAnimationFrame loops to reduce jank */
+      .fw-particle {
+        position: fixed;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        will-change: transform, opacity;
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+        animation: fwMove 900ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+      }
+
+      @keyframes fwMove {
+        to {
+          transform: translate(var(--tx), var(--ty)) scale(0.6);
+          opacity: 0;
+        }
+      }
+
       /* Surprise modal styles */
       .surprise-modal {
         position: fixed;
@@ -958,14 +980,16 @@
       megaBtn.addEventListener("click", () => {
         if (!clicked) {
           clicked = true;
-          createMassiveFireworks();
-          // Show the final surprise image modal after a short delay
+          // show modal immediately so the image paints fast
+          const surpriseModal = document.getElementById("surpriseModal");
+          surpriseModal.classList.add("show");
+          surpriseModal.setAttribute("aria-hidden", "false");
+          megaBtn.style.display = "none";
+
+          // start fireworks shortly after to allow the browser to paint the modal first
           setTimeout(() => {
-            const surpriseModal = document.getElementById("surpriseModal");
-            surpriseModal.classList.add("show");
-            surpriseModal.setAttribute("aria-hidden", "false");
-            megaBtn.style.display = "none";
-          }, 500);
+            createMassiveFireworks();
+          }, 250);
         }
       });
 
@@ -996,14 +1020,18 @@
       }
 
       function createMassiveFireworks() {
-        for (let i = 0; i < 100; i++) {
+        // create fewer fireworks spaced out to avoid spikes on mobile
+        const bursts = isTouch ? 20 : 40;
+        const spacing = isTouch ? 120 : 40;
+        for (let i = 0; i < bursts; i++) {
           setTimeout(() => {
             createFirework();
-          }, i * 30);
+          }, i * spacing);
         }
       }
 
       function createFirework() {
+        // CSS-driven particle animation: set CSS vars for target translate
         const colors = [
           "#ff6b6b",
           "#4ecdc4",
@@ -1013,50 +1041,41 @@
           "#ff9ff3",
           "#fff",
         ];
+
         const x = Math.random() * window.innerWidth;
         const y = Math.random() * window.innerHeight;
 
-        for (let i = 0; i < 20; i++) {
-          const particle = document.createElement("div");
-          particle.style.position = "fixed";
-          particle.style.left = x + "px";
-          particle.style.top = y + "px";
-          particle.style.width = "8px";
-          particle.style.height = "8px";
-          particle.style.borderRadius = "50%";
-          particle.style.background =
+        // fewer particles per burst on touch devices
+        const parts = isTouch ? 10 : 14;
+        const spread = isTouch ? 90 : 140; // distance multiplier
+
+        for (let i = 0; i < parts; i++) {
+          const p = document.createElement("div");
+          p.className = "fw-particle";
+          p.style.left = x + "px";
+          p.style.top = y + "px";
+          p.style.background =
             colors[Math.floor(Math.random() * colors.length)];
-          particle.style.pointerEvents = "none";
-          particle.style.zIndex = "9999";
 
-          const angle = (Math.PI * 2 * i) / 20;
-          const velocity = 2 + Math.random() * 2;
-          const vx = Math.cos(angle) * velocity;
-          const vy = Math.sin(angle) * velocity;
+          // angle and distance
+          const angle = (Math.PI * 2 * i) / parts + (Math.random() - 0.5) * 0.3;
+          const dist = spread + Math.random() * spread * 0.6;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist;
 
-          document.body.appendChild(particle);
+          p.style.setProperty("--tx", tx + "px");
+          p.style.setProperty("--ty", ty + "px");
 
-          let posX = x;
-          let posY = y;
-          let opacity = 1;
+          document.body.appendChild(p);
 
-          const animate = () => {
-            posX += vx;
-            posY += vy;
-            opacity -= 0.02;
-
-            particle.style.left = posX + "px";
-            particle.style.top = posY + "px";
-            particle.style.opacity = opacity;
-
-            if (opacity > 0) {
-              requestAnimationFrame(animate);
-            } else {
-              particle.remove();
-            }
-          };
-
-          animate();
+          // remove after animation finishes
+          p.addEventListener(
+            "animationend",
+            () => {
+              p.remove();
+            },
+            { once: true }
+          );
         }
       }
 
