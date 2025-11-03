@@ -54,6 +54,16 @@
         mix-blend-mode: difference;
       }
 
+      /* Hide custom cursor on touch devices (no pointer/cursor) */
+      @media (hover: none) and (pointer: coarse) {
+        .custom-cursor {
+          display: none !important;
+        }
+        body {
+          cursor: default;
+        }
+      }
+
       .custom-cursor.clicked {
         transform: scale(1.5);
         background: rgba(255, 255, 255, 0.3);
@@ -551,7 +561,9 @@
 
       @media (max-width: 768px) {
         .floating-text {
-          font-size: 4em;
+          font-size: 2.6em;
+          line-height: 1.1;
+          padding: 0 12px;
         }
         .cards-container {
           grid-template-columns: 1fr;
@@ -565,6 +577,32 @@
         }
         .intro-screen h1 {
           font-size: 3em;
+        }
+        /* make mega button touch-friendly on small screens */
+        .mega-button {
+          width: 180px;
+          height: 180px;
+          font-size: 1.4em;
+        }
+        /* ensure modal image fits on smaller screens */
+        .surprise-modal-content img {
+          max-height: calc(100vh - 140px);
+        }
+        .modal-close,
+        .modal-download {
+          padding: 12px 14px;
+          font-size: 1.2em;
+        }
+      }
+
+      /* Extra tweak for very small/square screens */
+      @media (max-width: 420px) {
+        .floating-text {
+          font-size: 2.2em;
+        }
+        .mega-button {
+          width: 150px;
+          height: 150px;
         }
       }
 
@@ -871,24 +909,28 @@
       const megaBtn = document.getElementById("megaBtn");
       const finalReveal = document.getElementById("finalReveal");
 
-      // Custom cursor
-      document.addEventListener("mousemove", (e) => {
-        cursor.style.left = e.clientX + "px";
-        cursor.style.top = e.clientY + "px";
-      });
+      // Custom cursor (only on non-touch devices)
+      const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+      if (!isTouch) {
+        document.addEventListener("mousemove", (e) => {
+          cursor.style.left = e.clientX + "px";
+          cursor.style.top = e.clientY + "px";
+        });
 
-      document.addEventListener("mousedown", () => {
-        cursor.classList.add("clicked");
-      });
+        document.addEventListener("mousedown", () => {
+          cursor.classList.add("clicked");
+        });
 
-      document.addEventListener("mouseup", () => {
-        cursor.classList.remove("clicked");
-      });
+        document.addEventListener("mouseup", () => {
+          cursor.classList.remove("clicked");
+        });
+      }
 
       // Create particles
       function createParticles() {
         const container = document.getElementById("particles");
-        for (let i = 0; i < 50; i++) {
+        const count = isTouch ? 18 : 50; // fewer particles on touch devices for perf
+        for (let i = 0; i < count; i++) {
           const particle = document.createElement("div");
           particle.className = "particle";
           particle.style.left = Math.random() * 100 + "%";
@@ -1018,19 +1060,21 @@
         }
       }
 
-      // Parallax effect
-      document.addEventListener("mousemove", (e) => {
-        const cards = document.querySelectorAll(".glass-card");
-        const mouseX = e.clientX / window.innerWidth;
-        const mouseY = e.clientY / window.innerHeight;
+      // Parallax effect (only on non-touch devices)
+      if (!isTouch) {
+        document.addEventListener("mousemove", (e) => {
+          const cards = document.querySelectorAll(".glass-card");
+          const mouseX = e.clientX / window.innerWidth;
+          const mouseY = e.clientY / window.innerHeight;
 
-        cards.forEach((card, index) => {
-          const depth = ((index % 3) + 1) * 10;
-          const moveX = (mouseX - 0.5) * depth;
-          const moveY = (mouseY - 0.5) * depth;
-          card.style.transform = `translate(${moveX}px, ${moveY}px)`;
+          cards.forEach((card, index) => {
+            const depth = ((index % 3) + 1) * 10;
+            const moveX = (mouseX - 0.5) * depth;
+            const moveY = (mouseY - 0.5) * depth;
+            card.style.transform = `translate(${moveX}px, ${moveY}px)`;
+          });
         });
-      });
+      }
 
       // Surprise modal handlers
       const surpriseModal = document.getElementById("surpriseModal");
